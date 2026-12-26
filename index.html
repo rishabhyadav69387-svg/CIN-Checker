@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Check and decode Indian corporate identification numbers and LLP identification numbers in bulk.">
+<meta name="theme-color" content="#f2f7ff">
+<title>CINcheck | CIN & LLPIN format checker</title>
+<link rel="stylesheet" href="results.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><nav class="shell" aria-label="Main navigation">
+<a class="logo" href="#checker"><span aria-hidden="true">✓</span>CIN<b>check</b></a>
+<div class="links"><a href="#checker">Checker</a><a href="#format-guide">Format guide</a><a href="#faq">FAQs</a></div>
+<a class="mca" href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">MCA records</a>
+</nav></header>
+<main>
+<section id="checker">
+
+<h1>CIN &amp; LLPIN <span>Checker</span></h1>
+<p class="subtitle">Validate Indian company and LLP identifiers and decode their details in bulk.</p>
+<form id="checker-form">
+<label class="sr-only" for="identifiers">Enter CINs or LLPINs, one per line</label>
+<div class="textarea-frame"><div class="bar"><label for="identifiers">Identifiers</label><button id="example" type="button"><i aria-hidden="true"></i>Load sample</button></div>
+<div class="editor-body">
+<div class="line-rail" aria-hidden="true"><div id="line-numbers"></div></div>
+<textarea id="identifiers" wrap="off" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="input-hint input-error" placeholder="One CIN or LLPIN per line"></textarea>
+</div>
+<div class="actions">
+<button id="clear" type="button">Clear</button>
+<span id="line-count"></span>
+<button id="check-btn" type="submit"><i aria-hidden="true"></i>Check identifiers</button>
+</div></div>
+<p id="input-error" role="alert" hidden></p>
+<div id="input-hint"><span><i class="lock-icon" aria-hidden="true"></i> Data stays in your browser</span><span>Up to 10,000 identifiers per batch</span></div>
+</form>
+</section>
+<div class="shell">  <section class="panel results-panel" id="results" aria-labelledby="results-title">
+    <div class="panel-heading results-heading"><div><h2 id="results-title">Validation results</h2><p id="result-subtitle">Review the validity and details of each identifier.</p></div><button type="button" class="secondary small" id="export" hidden>Download CSV</button></div>
+    <div id="empty" class="empty-state">
+      <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span><b>✓</b></div>
+      <div><h3>No identifiers checked yet</h3><p>Add identifiers above and select Check identifiers to see their details.</p></div>
+    </div>
+    <div id="results-body" hidden>
+      <div class="stats">
+        <div class="total-stat"><div class="stat-icon" aria-hidden="true">≡</div><div><span>Total checked</span><strong id="total-stat">0</strong></div></div>
+        <div class="good-stat"><div class="stat-icon" aria-hidden="true">✓</div><div><span>Valid format</span><strong id="valid-stat">0</strong></div></div>
+        <div class="bad-stat"><div class="stat-icon" aria-hidden="true">×</div><div><span>Invalid format</span><strong id="invalid-stat">0</strong></div></div>
+      </div>
+      <div class="result-toolbar"><div class="tabs" role="group" aria-label="Filter results"><button type="button" data-filter="all" aria-pressed="true">All <span id="all-count"></span></button><button type="button" data-filter="valid" aria-pressed="false">Valid <span id="valid-count"></span></button><button type="button" data-filter="invalid" aria-pressed="false">Invalid <span id="invalid-count"></span></button></div><span id="page-label" class="muted"></span></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Identifier</th><th scope="col">Status / entity</th><th scope="col">Listing</th><th scope="col">State</th><th scope="col">Year</th><th scope="col">Company type / issues</th></tr></thead><tbody id="result-rows"></tbody></table></div>
+      <p id="no-filter" class="filter-empty" hidden>No identifiers match this filter.</p>
+      <div class="pagination" id="pagination" hidden><button type="button" class="secondary small" id="prev">Previous</button><span id="page-number"></span><button type="button" class="secondary small" id="next">Next</button></div>
+    </div>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+  </section>
+</div>
+<section id="format-guide" class="reading">
+<h2>Identifier format guide</h2>
+<div class="guidegrid"><article>
+<h3>Company <span>CIN</span></h3>
+<p>Corporate Identity Number · 21 characters</p>
+      <div class="cin-diagram" aria-label="Example CIN L 17110 MH 1973 PLC 019786">
+        <span class="seg seg1">L</span><span class="seg seg2">17110</span><span class="seg seg3">MH</span><span class="seg seg4">1973</span><span class="seg seg5">PLC</span><span class="seg seg6">019786</span>
+      </div>
+      <dl class="parts">
+        <div><dt><i class="swatch c1"></i>Listing</dt><dd>Listed</dd></div>
+        <div><dt><i class="swatch c2"></i>Industry</dt><dd>Activity code</dd></div>
+        <div><dt><i class="swatch c3"></i>State</dt><dd>Maharashtra</dd></div>
+        <div><dt><i class="swatch c4"></i>Year</dt><dd>1973</dd></div>
+        <div><dt><i class="swatch c5"></i>Company type</dt><dd>Public limited</dd></div>
+        <div><dt><i class="swatch c6"></i>Registration</dt><dd>019786</dd></div>
+      </dl>
+</article><article>
+<h3>Partnership <span>LLPIN</span></h3>
+<p>LLP Identification Number · 8 characters</p>
+<div class="llp-code"><b class="seg seg2">AAA</b>-<b class="seg seg4">1234</b></div>
+<p>Three letters, a hyphen and four digits identify a limited liability partnership.</p>
+<p>An LLPIN does not encode the state, incorporation year or listing status.</p>
+</article></div>
+</section>
+<section id="faq"><div class="reading">
+<h2>Frequently asked questions</h2>
+<details><summary>Does a valid format confirm registration?</summary><p>No. This checker reads the identifier and checks its structure. To confirm registration or current status, consult the <a href="https://www.mca.gov.in/">Ministry of Corporate Affairs</a>.</p></details>
+<details><summary>Can I check CINs and LLPINs together?</summary><p>Yes. Paste one per line in any order. Blank lines are skipped and duplicates keep their original line numbers.</p></details>
+<details><summary>What do L and U mean in a CIN?</summary><p>The first letter indicates the listing status encoded in the number. L means listed and U means unlisted.</p></details>
+<details><summary>How do I fix invalid identifiers?</summary><p>Select Invalid in the results. Each entry shows its original line number and the fields to correct. Edit those lines above and run the check again.</p></details>
+<details><summary>Are my identifiers stored or uploaded?</summary><p>Checks run in your browser. The tool keeps your entries in memory while the page is open. Download CSV saves a copy of all results to your device.</p></details>
+</div></section>
+</main>
+<aside class="registry shell"><div><h2>Need to confirm a registration?</h2><p>A valid format alone cannot confirm whether a company or LLP exists or is active.</p></div><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Visit MCA portal</a></aside><footer class="shell"><b>CINcheck</b><span>Independent format checker</span><a href="https://www.fiuindia.gov.in/pdfs/quicklinks/User_Manual_Reports_FINGate_Portal.pdf" target="_blank" rel="noopener noreferrer">Format reference</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>
