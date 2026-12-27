@@ -83,6 +83,9 @@ The public site runs at [cin-checker-five.vercel.app](https://cin-checker-five.v
 - Alternative Uttarakhand UT code: https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/
 - Government of Ladakh enterprise published an actual LH CIN: https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2026/10/202610291816992114.pdf
 
+- Pune (`PN`, Maharashtra) appears in [Bajaj Auto's published results](https://www.bajajauto.com/-/media/images/bajajauto/media-kit/press-release/disclosures/disclosures-_-exchange-intimations/2022-2023/balresults31032022.pdf).
+- Coimbatore (`TZ`, Tamil Nadu) appears in [LMW's CIN change notice](https://www.lmwglobal.com/investors/leadership/board-of-directors.html).
+
 State validation accepts the reported abbreviations plus common CIN variants to avoid falsely rejecting older records. There is no claim that every supported alias is a currently issued CIN code. Historical territorial codes retain their legacy geographic names. FLC is described differently in two government references (financial lease as public limited versus public limited foreign company). The UI conservatively decodes it to public limited, keeping the FLC code visible. The map is easy to maintain if further official data becomes available.
 
 ## Credits

@@ -7,9 +7,9 @@ export const STATES = Object.freeze({
   DL: 'Delhi', GA: 'Goa', GJ: 'Gujarat', HR: 'Haryana', HP: 'Himachal Pradesh',
   JK: 'Jammu & Kashmir', JH: 'Jharkhand', KA: 'Karnataka', KL: 'Kerala',
   LA: 'Ladakh', LH: 'Ladakh', LD: 'Lakshadweep', MP: 'Madhya Pradesh',
-  MH: 'Maharashtra', MN: 'Manipur', ML: 'Meghalaya', MZ: 'Mizoram', NL: 'Nagaland',
+  MH: 'Maharashtra', PN: 'Maharashtra', MN: 'Manipur', ML: 'Meghalaya', MZ: 'Mizoram', NL: 'Nagaland',
   OR: 'Odisha', OD: 'Odisha', PB: 'Punjab', PY: 'Puducherry', RJ: 'Rajasthan',
-  SK: 'Sikkim', TN: 'Tamil Nadu', TG: 'Telangana', TS: 'Telangana', TR: 'Tripura',
+  SK: 'Sikkim', TN: 'Tamil Nadu', TZ: 'Tamil Nadu', TG: 'Telangana', TS: 'Telangana', TR: 'Tripura',
   UP: 'Uttar Pradesh', UR: 'Uttarakhand', UK: 'Uttarakhand', UT: 'Uttarakhand', WB: 'West Bengal'
 });
 export const COMPANY_TYPES = Object.freeze({
@@ -33,13 +33,17 @@ export function validateIdentifier(input, line = 1, currentYear = new Date().get
     listing: null, state: null, year: null, companyType: null, industryCode: null,
     registration: null, stateCode: null, typeCode: null };
   if (!id) return { ...base, errors: ['Empty identifier.'] };
+  // Do not silently split spreadsheet rows and lose their source line numbers.
+  if (/^(?:[A-Z]{3}-\d{4}|[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6})[\s,;|]+(?:[A-Z]{3}-\d{4}|[LU]\d{5})/.test(id)) {
+    return { ...base, errors: ['Multiple identifiers detected. Paste one identifier per line.'] };
+  }
   const errors = [];
   if (/\s/.test(id)) errors.push('Remove internal spaces or tabs; use one identifier per line.');
   // LLP-like inputs (including missing hyphen) get a targeted format message.
   const separator = id.indexOf('-');
   const llpLike = id.length < 14 && (separator >= 0 || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{1,5}$/.test(id));
   const cinLike = id.length >= 14 || (/^[LU]\d/.test(id) && separator !== 3);
-  if (/^[A-Z]{3}-/.test(id) || (llpLike && !cinLike)) {
+  if (/^[A-Z]{3}(?:-|\d+$)/.test(id) || (llpLike && !cinLike)) {
     // Split at the actual separator so one missing character doesn't shift every field.
     const prefix = id.slice(0, separator < 0 ? 3 : separator);
     const suffix = separator >= 0 ? id.slice(separator + 1)

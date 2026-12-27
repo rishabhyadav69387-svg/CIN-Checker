@@ -116,3 +116,42 @@ test('an overlong LLPIN suffix gets a digit-count error even at CIN length', () 
     assert.match(r.errors[0], /four digits/);
   }
 });
+
+test('published Pune and Coimbatore CINs decode independently of the state map', () => {
+  for (const [id, state] of [
+    ['L65993PN2007PLC130076', 'Maharashtra'],
+    ['U28245PN2026PTC255007', 'Maharashtra'],
+    ['L28261TZ1962PLC000463', 'Tamil Nadu'],
+    ['L29269TZ1962PLC000463', 'Tamil Nadu']
+  ]) {
+    const result = v(id, 1, 2026);
+    assert.equal(result.state, state, id);
+    assert.equal(result.valid, true, id);
+  }
+});
+
+test('a long numeric LLPIN with a missing hyphen gets both LLPIN errors', () => {
+  const r = v('AAA1234567890123');
+  assert.equal(r.kind, 'LLP');
+  assert.equal(r.valid, false);
+  assert.match(r.errors.join(' '), /hyphen/);
+  assert.match(r.errors.join(' '), /four digits/);
+});
+
+test('multiple identifiers on one line get a one-per-line correction', () => {
+  for (const line of ['AAA-1234,BBB-0000','L17110MH1973PLC019786; AAA-1234','AAA-1234\tU62013MH2023PTC411571']) {
+    const r = v(line);
+    assert.equal(r.valid, false);
+    assert.match(r.errors.join(' '), /one identifier per line/);
+  }
+});
+
+test('valid rows survive pagination boundaries and oversized input is rejected', () => {
+  for (const size of [49,50,51,99,100,101]) {
+    const rows = validateBatch('AAA-1234\n'.repeat(size));
+    assert.equal(rows.at(-1).line, size);
+    assert.equal(exportCsv(rows).split('\r\n').length, size + 1);
+  }
+  assert.equal(validateBatch(' '.repeat(MAX_INPUT_LENGTH-8)+'AAA-1234')[0].valid,true);
+  assert.throws(() => validateBatch(' '.repeat(MAX_INPUT_LENGTH-7)+'AAA-1234'),/too large/);
+});
