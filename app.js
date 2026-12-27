@@ -141,7 +141,7 @@ window.addEventListener('hashchange', () => revealAnswer(location.hash));
 revealAnswer(location.hash);
 
 const publicUrl = location.origin + location.pathname;
-document.querySelectorAll(".share-buttons a").forEach(link => {
+document.querySelectorAll(".share-buttons a:not([data-profile])").forEach(link => {
   link.href = link.getAttribute("href") + encodeURIComponent(publicUrl);
 });
 let copyTimer;
