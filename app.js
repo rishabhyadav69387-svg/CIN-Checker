@@ -65,7 +65,7 @@ function makeRow(r) {
   }
   if (r.valid) {
     const type = node('div'); type.append(node('span', '', r.companyType));
-    if (r.kind === 'Company') type.append(node('span','row-meta', `${r.typeCode} · Industry ${r.industryCode} · ROC ${r.registration}`));
+    if (r.kind === 'Company') type.append(node('span','row-meta', `${r.typeCode} · Industry ${r.industryCode} · Registration No. ${r.registration}`));
     cell(tr, 'Company type', type);
   } else {
     const list = node('ul', 'errors');
