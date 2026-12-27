@@ -126,3 +126,33 @@ $('export').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 updateCount();
+
+// Open the matching FAQ when following a footer link, including on repeated clicks.
+function revealAnswer(hash) {
+  if (hash !== '#privacy' && hash !== '#disclaimer') return;
+  const answer = $(hash.slice(1));
+  answer.open = true;
+  answer.scrollIntoView({block: 'center'});
+}
+document.querySelectorAll('.site-footer a[href^="#"]').forEach(link => {
+  link.addEventListener('click', () => revealAnswer(link.hash));
+});
+window.addEventListener('hashchange', () => revealAnswer(location.hash));
+revealAnswer(location.hash);
+
+const publicUrl = location.origin + location.pathname;
+document.querySelectorAll(".share-buttons a").forEach(link => {
+  link.href = link.href.replace(encodeURIComponent("https://cin-checker-rishabh.foldedcouch128.chatgpt.site/"), encodeURIComponent(publicUrl));
+});
+let copyTimer;
+$('copy-url').addEventListener('click', async () => {
+  const status = $('copy-status');
+  try {
+    await navigator.clipboard.writeText(publicUrl);
+    status.textContent = 'Link copied';
+  } catch {
+    status.textContent = 'Copy the address from your browser';
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { status.textContent = ''; }, 4000);
+});
