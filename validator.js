@@ -36,13 +36,17 @@ export function validateIdentifier(input, line = 1, currentYear = new Date().get
   const errors = [];
   if (/\s/.test(id)) errors.push('Remove internal spaces or tabs; use one identifier per line.');
   // LLP-like inputs (including missing hyphen) get a targeted format message.
-  const llpLike = id.length < 14 && (id.includes('-') || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{1,5}$/.test(id));
-  const cinLike = id.length >= 14 || /^[LU]\d/.test(id);
+  const separator = id.indexOf('-');
+  const llpLike = id.length < 14 && (separator >= 0 || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{1,5}$/.test(id));
+  const cinLike = id.length >= 14 || (/^[LU]\d/.test(id) && separator !== 3);
   if (llpLike && !cinLike) {
-    if (id.length !== 8) errors.push(`LLPIN must be 8 characters including the hyphen (found ${id.length}).`);
-    if (!/^[A-Z]{3}/.test(id)) errors.push('LLPIN positions 1–3 must be English letters.');
-    if (id[3] !== '-') errors.push('LLPIN position 4 must be a hyphen (-).');
-    if (!/^\d{4}$/.test(id.slice(4))) errors.push('LLPIN positions 5–8 must be exactly four digits.');
+    // Split at the actual separator so one missing character doesn't shift every field.
+    const prefix = id.slice(0, separator < 0 ? 3 : separator);
+    const suffix = separator >= 0 ? id.slice(separator + 1)
+      : id.slice(/^...\d/.test(id) ? 3 : 4);
+    if (!/^[A-Z]{3}$/.test(prefix)) errors.push('LLPIN must start with exactly three English letters before the hyphen.');
+    if (separator < 0) errors.push('LLPIN position 4 must be a hyphen (-).');
+    if (!/^\d{4}$/.test(suffix)) errors.push('LLPIN must end with exactly four digits after the hyphen.');
     return { ...base, kind: 'LLP', valid: errors.length === 0, errors,
       listing: NOT_ENCODED, state: NOT_ENCODED, year: NOT_ENCODED,
       companyType: 'Limited Liability Partnership', registration: errors.length ? null : id.slice(4) };

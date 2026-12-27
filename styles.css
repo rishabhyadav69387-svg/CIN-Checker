@@ -79,4 +79,4 @@ h1{font-size:clamp(2rem,3.5vw,3rem)}
 .subtitle{font-size:1rem;margin:8px auto 18px}
 #input-hint{margin-top:12px}
 @media(max-width:640px){#checker{padding:22px 0}h1{font-size:7.5vw}.editor-body{height:232px}}
-.line-rail{margin-bottom:-12px}
+.line-rail{flex:none;max-width:8em}.line-rail #line-numbers{font-variant-numeric:tabular-nums}

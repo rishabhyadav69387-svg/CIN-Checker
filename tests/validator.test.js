@@ -83,3 +83,26 @@ test('CSV keeps leading zeros in industry code and registration number', () => {
   const csv = exportCsv(validateBatch('U01110MH1973PTC019786'));
   assert.ok(csv.includes('"=""01110"""')); assert.ok(csv.includes('"=""019786"""'));
 });
+test('a missing or incorrect LLPIN hyphen does not invalidate four correct digits', () => {
+  for (const id of ['AAA1234', 'AAA_1234', 'AAA/1234']) {
+    const r = v(id);
+    assert.equal(r.valid, false);
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0], /hyphen/);
+  }
+});
+test('incorrect LLPIN prefixes are diagnosed independently of the suffix', () => {
+  for (const id of ['L1A-1234', 'U12-1234', 'AB-1234', 'ABCD-1234']) {
+    const r = v(id);
+    assert.equal(r.kind, 'LLP');
+    assert.equal(r.valid, false);
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0], /three English letters/);
+  }
+});
+test('a shifted or repeated separator never produces a valid LLPIN', () => {
+  for (const id of ['AAA--1234', 'A-AA1234', 'AAA-1234-', 'AAA-01234', 'AAA-123']) {
+    assert.equal(v(id).valid, false, id);
+  }
+  assert.equal(v('AAA-0001').registration, '0001');
+});

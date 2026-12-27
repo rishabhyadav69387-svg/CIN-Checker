@@ -15,15 +15,23 @@ function showError(message = '') {
   frame.classList.toggle('invalid', !!message);
   input.setAttribute('aria-invalid', String(Boolean(message)));
 }
+// Only draw visible line numbers. Blank lines count for positions, not the batch limit.
+function drawNumbers() {
+  const height = parseFloat(getComputedStyle(input).lineHeight);
+  const first = Math.floor(input.scrollTop / height);
+  const visible = Math.ceil(input.clientHeight / height) + 1;
+  const rail = $('line-numbers');
+  rail.textContent = Array.from({length: visible}, (_, i) => first + i + 1).join('\n');
+  rail.style.transform = `translateY(-${input.scrollTop % height}px)`;
+}
 function updateCount() {
-  const lines = input.value.split(/\r\n|\n|\r/);
-  const count = lines.filter(s => s.trim()).length;
-  // Keep the editor's line-number gutter aligned with the input. Limit its
-  // size for oversized input; validation still reports the actual batch limit.
-  $('line-numbers').textContent = Array.from({length: Math.min(MAX_LINES + 1, Math.max(7, lines.length))}, (_, i) => i + 1).join('\n');
-  $('line-numbers').style.transform = `translateY(-${input.scrollTop}px)`;
-  $('line-count').textContent = `${number(count)} identifier${count === 1 ? '' : 's'}`;
-  if (count > MAX_LINES || input.value.length > MAX_INPUT_LENGTH) showError('This batch is too large. Split your input into batches of up to 10,000 identifiers.');
+  const value = input.value;
+  const oversized = value.length > MAX_INPUT_LENGTH;
+  const count = oversized ? 0 : value.split(/\r\n|\n|\r/).filter(s => s.trim()).length;
+  drawNumbers();
+  $('line-count').textContent = oversized ? 'Input too large' : `${number(count)} identifier${count === 1 ? '' : 's'}`;
+  if (oversized) showError(`Limit each batch to ${number(MAX_INPUT_LENGTH)} characters.`);
+  else if (count > MAX_LINES) showError('Split your input into batches of up to 10,000 identifiers.');
   else showError();
   // Never export results that no longer match the input.
   $('export').disabled = lastChecked !== null && input.value !== lastChecked;
@@ -75,7 +83,8 @@ function renderPage() {
   chosen.slice(start, end).forEach(r => fragment.append(makeRow(r)));
   $('result-rows').replaceChildren(fragment);
   $('no-filter').hidden = chosen.length !== 0;
-  $('page-label').textContent = chosen.length ? `Showing ${number(start + 1)}–${number(end)} of ${number(chosen.length)}` : '0 results';
+  const range = end === start + 1 ? number(end) : `${number(start + 1)}–${number(end)}`;
+  $('page-label').textContent = chosen.length ? `Showing ${range} of ${number(chosen.length)}` : '0 results';
   $('pagination').hidden = pages === 1;
   $('page-number').textContent = `Page ${page} of ${pages}`;
   $('prev').disabled = page === 1; $('next').disabled = page === pages;
@@ -93,13 +102,13 @@ function renderResults() {
   filter = 'all'; page = 1; renderPage();
 }
 input.addEventListener('input', updateCount);
-input.addEventListener('scroll', () => {
-  $('line-numbers').style.transform = `translateY(-${input.scrollTop}px)`;
-});
-$('example').addEventListener('click', () => { input.value = examples; updateCount(); input.focus(); });
+input.addEventListener('scroll', drawNumbers);
+if ('ResizeObserver' in window) new ResizeObserver(drawNumbers).observe(input);
+$('example').addEventListener('click', () => { input.value = examples; input.scrollTop = input.scrollLeft = 0; updateCount(); input.focus(); });
 $('clear').addEventListener('click', () => { input.value = ''; rows = []; lastChecked = null; updateCount(); renderResults(); input.focus(); });
 form.addEventListener('submit', e => {
   e.preventDefault();
+  if (input.value.length > MAX_INPUT_LENGTH) { updateCount(); input.focus(); return; }
   try {
     const nextRows = validateBatch(input.value);
     if (!nextRows.length) { showError('Enter at least one CIN or LLPIN to get started.'); input.focus(); return; }
@@ -108,8 +117,8 @@ form.addEventListener('submit', e => {
   } catch (error) { showError(error.message); input.focus(); }
 });
 tabs.forEach(tab => tab.addEventListener('click', () => { filter = tab.dataset.filter; page = 1; renderPage(); }));
-$('prev').addEventListener('click', () => { page--; renderPage(); });
-$('next').addEventListener('click', () => { page++; renderPage(); });
+$('prev').addEventListener('click', () => { page--; renderPage(); $('results').scrollIntoView(); });
+$('next').addEventListener('click', () => { page++; renderPage(); $('results').scrollIntoView(); });
 $('export').addEventListener('click', () => {
   const blob = new Blob(['\uFEFF', exportCsv(rows)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob), a = document.createElement('a');
