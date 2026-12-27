@@ -7,7 +7,7 @@ const examples = [
   'L17110MH1973PLC019786', 'U72900KA2020PTC123456', 'U74999TG2022OPC123456',
   'AAA-1234', 'U12345ZZ2020PTC123456', 'ABC1234', 'L12345MH2099PLC123456'
 ].join('\n');
-let rows = [], filter = 'all', page = 1, lastChecked = null;
+let rows = [], filter = 'all', page = 1;
 const number = n => n.toLocaleString('en-IN');
 function showError(message = '') {
   $('input-error').textContent = message;
@@ -33,12 +33,12 @@ function updateCount() {
   if (oversized) showError(`Limit each batch to ${number(MAX_INPUT_LENGTH)} characters.`);
   else if (count > MAX_LINES) showError('Split your input into batches of up to 10,000 identifiers.');
   else showError();
-  // Never export results that no longer match the input.
-  $('export').disabled = lastChecked !== null && input.value !== lastChecked;
-  if (lastChecked !== null && input.value !== lastChecked) {
-    $('result-subtitle').textContent = 'Input changed. Check again to refresh the results.';
-  } else if (lastChecked !== null) {
-    $('result-subtitle').textContent = 'Format checks and decoded details for your input.';
+  // Each edit invalidates the whole batch, including the CSV download.
+  if (rows.length) {
+    $('results').hidden = true;
+    rows = [];
+    $('result-rows').replaceChildren();
+    $('announcement').textContent = '';
   }
 }
 function node(tag, className, text) {
@@ -92,27 +92,25 @@ function renderPage() {
 }
 function renderResults() {
   const valid = rows.filter(r => r.valid).length, invalid = rows.length - valid;
-  $('empty').hidden = rows.length > 0; $('results-body').hidden = rows.length === 0;
-  $('export').hidden = rows.length === 0;
-  $('result-subtitle').textContent = rows.length ? 'Format checks and decoded details for your input.' : 'Review the validity and details of each identifier.';
   $('total-stat').textContent = number(rows.length); $('valid-stat').textContent = number(valid);
   $('invalid-stat').textContent = number(invalid);
   $('all-count').textContent = number(rows.length); $('valid-count').textContent = number(valid); $('invalid-count').textContent = number(invalid);
-  $('announcement').textContent = `${number(rows.length)} identifier${rows.length === 1 ? '' : 's'} checked: ${valid} valid, ${invalid} invalid.`;
   filter = 'all'; page = 1; renderPage();
+  $('results').hidden = false;
+  $('announcement').textContent = `${number(rows.length)} identifier${rows.length === 1 ? '' : 's'} checked: ${valid} valid, ${invalid} invalid.`;
 }
 input.addEventListener('input', updateCount);
 input.addEventListener('scroll', drawNumbers);
 if ('ResizeObserver' in window) new ResizeObserver(drawNumbers).observe(input);
 $('example').addEventListener('click', () => { input.value = examples; input.scrollTop = input.scrollLeft = 0; updateCount(); input.focus(); });
-$('clear').addEventListener('click', () => { input.value = ''; rows = []; lastChecked = null; updateCount(); renderResults(); input.focus(); });
+$('clear').addEventListener('click', () => { input.value = ''; updateCount(); input.focus(); });
 form.addEventListener('submit', e => {
   e.preventDefault();
   if (input.value.length > MAX_INPUT_LENGTH) { updateCount(); input.focus(); return; }
   try {
     const nextRows = validateBatch(input.value);
     if (!nextRows.length) { showError('Enter at least one CIN or LLPIN to get started.'); input.focus(); return; }
-    showError(); rows = nextRows; lastChecked = input.value; $('export').disabled = false; renderResults();
+    showError(); rows = nextRows; renderResults();
     $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (error) { showError(error.message); input.focus(); }
 });
