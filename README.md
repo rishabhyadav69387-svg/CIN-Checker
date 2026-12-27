@@ -1,58 +1,78 @@
-# CIN Checker
+# CINcheck · CIN & LLPIN Checker
 
-[Open the live checker](https://cin-checker-rishabh.foldedcouch128.chatgpt.site)
+**[Open the live checker on Vercel](https://cin-checker-five.vercel.app/)** · [Format guide](https://cin-checker-five.vercel.app/#format-guide) · [FAQs](https://cin-checker-five.vercel.app/#faq)
 
-A browser-only bulk format checker for Indian Corporate Identity Numbers (CINs) and Limited Liability Partnership Identification Numbers (LLPINs). Built for the FileSure take-home project. No accounts, server, API keys, or databases are required.
+Check a mixed list of Indian company and LLP identifiers in your browser. CINcheck explains errors by line, decodes valid CINs and exports the complete batch to CSV. No sign-in or API key is required.
+
+**A valid format does not prove registration or active status.** Confirm official records with the [Ministry of Corporate Affairs](https://www.mca.gov.in/).
+
+## Try a batch
+
+Paste these three lines into the checker and select **Check identifiers**. You can also select **Load sample**.
+
+```text
+L17110MH1973PLC019786
+AAA-1234
+U12345ZZ2020PTC123456
+```
+
+| Line | Expected result |
+| --- | --- |
+| 1 | Valid CIN · Listed public limited company · Maharashtra · 1973 |
+| 2 | Valid LLPIN · The number does not encode state, incorporation year or listing status |
+| 3 | Invalid CIN · Unrecognized state code `ZZ` |
+
+Select **Invalid** to find entries to correct. **Download CSV** exports every result, including rows outside the current filter or page.
+
+## How validation works
+
+The checker trims each line, converts lowercase ASCII letters to uppercase and skips blank lines. It keeps duplicates and original line numbers so you can match errors to your source file.
+
+| CIN segment | Example | Meaning |
+| --- | --- | --- |
+| 1 | `L` | Listed (`L`) or unlisted (`U`) |
+| 2–6 | `17110` | Industry code |
+| 7–8 | `MH` | State or union territory |
+| 9–12 | `1973` | Incorporation year |
+| 13–15 | `PLC` | Company type |
+| 16–21 | `019786` | Registration number |
+
+An LLPIN consists of three ASCII letters, a hyphen and four digits. For malformed entries, the checker uses length and character patterns to choose the most relevant error messages.
+
+- **Limits** — Up to 10,000 nonempty lines and 2,000,000 characters per batch. Larger batches trigger an error without truncating the input.
+- **Scope** — Years from 1800 through the current year pass a plausibility check. The lower bound is a project decision. The checker does not verify industry code assignments or issued registration numbers.
+- **Privacy** — Validation and CSV generation run locally. The app renders input as text and guards against spreadsheet formula prefixes in CSV exports.
+- **Performance** — Processing time and memory scale linearly with input size. The page renders up to 50 results at once.
 
 ## Run locally
 
-Use Node.js 18+ (for testing/building) and Python 3 (for the optional local web server).
+Use Node.js 18 or newer and Python 3. The project has no external npm dependencies.
 
 ```bash
+git clone https://github.com/rishabhyadav69387-svg/CIN-Checker.git
+cd CIN-Checker
 npm test
-python3 -m http.server 8000
+npm run build
+python3 -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000. Do not double-click index.html: ES modules need HTTP serving. In VS Code you can instead use a local static-server extension.
+Open [localhost:8000](http://localhost:8000/). On Windows, use `py -m http.server 8000 --directory dist` if Python is installed through the Windows launcher. Run the build again after editing the source files.
 
 ## Deployment
 
-The root `index.html`, `styles.css`, `app.js`, and `validator.js` are the actual static site. GitHub Pages can deploy from the root of the main branch. For Netlify or Vercel, use build command `npm run build` and output directory `dist` (no external packages needed).
+The public site runs at [cin-checker-five.vercel.app](https://cin-checker-five.vercel.app/). To deploy a copy on Vercel, import the repository, use `npm run build` as the build command and set the output directory to `dist`. No environment variables are required.
 
-## What it does
+## Project structure
 
-- Paste a mixed list, one CIN or LLPIN per line. Leading/trailing whitespace and ASCII lowercase are normalized.
-- Ignore blank lines; preserve original line numbers and duplicate entries.
-- Validate each field independently and report multiple actionable errors.
-- Decode CIN listing flag, industry code, state, incorporation year, company type and registration number.
-- For an LLPIN, show the entity type and explicitly mark listing, state, and incorporation year as not encoded.
-- Display summary counts, filter by valid/invalid, page through 50 rows at a time, and export all results to CSV.
-- Accept up to 10,000 nonempty rows or 2,000,000 characters; reject larger batches rather than truncating.
-- Data is processed locally in browser memory; output text uses DOM textContent and CSV formula prefixes are neutralized.
-
-## Code structure
-
-| File | Responsibility |
-|---|---|
-| index.html | Accessible document structure and form |
-| styles.css | Responsive layout, desktop table and mobile result cards |
-| validator.js | Pure validation functions, lookup maps, limits and CSV serialization |
-| app.js | Form, UI state, result rendering, filters, pagination, CSV download |
-| tests/validator.test.js | Node's built-in test runner |
-| build.js | Copy static assets to dist for deployment |
-| ai-chats/ | Place actual unedited exported AI conversations here |
-
-## Visual asset
-
-The centered bulk editor uses a blue and white palette with a yellow heading accent. The guide and FAQs follow the results. DM Sans is bundled locally under the license in fonts/OFL.txt. Include results.css and fonts/ when deploying from the root.
-
-## Algorithm
-
-For a CIN, the 0-based slices are `[0,1)`, `[1,6)`, `[6,8)`, `[8,12)`, `[12,15)`, and `[15,21)`. Each has a character/length check; state/type maps supply human-readable names. The year must have four digits, and the checker considers 1800–current year plausible. This lower bound is a conservative project policy, **not a statutory rule**. We do not check NIC membership or whether the serial number was assigned. The LLPIN pattern is exactly three ASCII letters, a hyphen and four digits; the incorrect-field messages are separate checks.
-
-CIN and LLPIN recognition is heuristic for malformed values: a long or CIN-like entry is interpreted as a candidate CIN, a short letter/hyphen candidate as an LLPIN. Ambiguous inputs receive format guidance. A format check cannot establish existence, active status, or official registration. The app does not impose unsupported cross-field restrictions between listing flag and legal company type.
-
-Time complexity O(n) in total input characters, storage O(n), with a maximum of 50 result rows in the DOM. All checks run client-side.
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Input form, results, format guide and FAQs |
+| `styles.css`, `results.css` | Responsive layouts and result cards |
+| `validator.js` | Format checks, code tables, batch limits and CSV serialization |
+| `app.js` | Input handling, filters, pagination, downloads and sharing |
+| `tests/validator.test.js` | Automated checks using the Node.js test runner |
+| `build.js` | Copies static files into `dist/` |
+| `ai-chats/` | Submission folder for original AI chat exports |
 
 ## Research and validation decisions
 
@@ -65,25 +85,9 @@ Time complexity O(n) in total input characters, storage O(n), with a maximum of 
 
 State validation accepts the reported abbreviations plus common CIN variants to avoid falsely rejecting older records. There is no claim that every supported alias is a currently issued CIN code. Historical territorial codes retain their legacy geographic names. FLC is described differently in two government references (financial lease as public limited versus public limited foreign company). The UI conservatively decodes it to public limited, keeping the FLC code visible. The map is easy to maintain if further official data becomes available.
 
-## Test it yourself
+## Credits
 
-Paste the following mixed batch, then check valid/invalid filter and download CSV:
+Built with ChatGPT assistance for the FileSure take-home project. CINcheck is an independent format checker.
 
-```
-L17110MH1973PLC019786
-U74999LH2021GOI011282
-aaa-1234
-U12345ZZ2020PTC123456
-AAA1234
-U12345MH2099PTC123456
-```
-
-The first three should be valid formats; the last three should return useful errors. Test empty input, mobile width, a 10,000-line batch, duplicate lines, and a year beyond the current year. Verify the results yourself before submitting.
-
-## Development
-
-Built with ChatGPT assistance for the FileSure take-home project. This is an independent format checker. It does not query MCA records.
-
-## Background photo
-
-[Glass office towers on Unsplash](https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1900&q=82) · [Unsplash License](https://unsplash.com/license). Served locally from towers.jpg.
+- [DM Sans license](fonts/OFL.txt)
+- [Glass office towers on Unsplash](https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1900&q=82) · [Unsplash License](https://unsplash.com/license). Served locally from towers.jpg.
