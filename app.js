@@ -25,6 +25,8 @@ function updateCount() {
   $('line-count').textContent = `${number(count)} identifier${count === 1 ? '' : 's'}`;
   if (count > MAX_LINES || input.value.length > MAX_INPUT_LENGTH) showError('This batch is too large. Split your input into batches of up to 10,000 identifiers.');
   else showError();
+  // Never export results that no longer match the input.
+  $('export').disabled = lastChecked !== null && input.value !== lastChecked;
   if (lastChecked !== null && input.value !== lastChecked) {
     $('result-subtitle').textContent = 'Input changed. Check again to refresh the results.';
   } else if (lastChecked !== null) {
@@ -87,7 +89,7 @@ function renderResults() {
   $('total-stat').textContent = number(rows.length); $('valid-stat').textContent = number(valid);
   $('invalid-stat').textContent = number(invalid);
   $('all-count').textContent = number(rows.length); $('valid-count').textContent = number(valid); $('invalid-count').textContent = number(invalid);
-  $('announcement').textContent = `${rows.length} identifiers checked: ${valid} valid, ${invalid} invalid.`;
+  $('announcement').textContent = `${number(rows.length)} identifier${rows.length === 1 ? '' : 's'} checked: ${valid} valid, ${invalid} invalid.`;
   filter = 'all'; page = 1; renderPage();
 }
 input.addEventListener('input', updateCount);
@@ -101,7 +103,7 @@ form.addEventListener('submit', e => {
   try {
     const nextRows = validateBatch(input.value);
     if (!nextRows.length) { showError('Enter at least one CIN or LLPIN to get started.'); input.focus(); return; }
-    showError(); rows = nextRows; lastChecked = input.value; renderResults();
+    showError(); rows = nextRows; lastChecked = input.value; $('export').disabled = false; renderResults();
     $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (error) { showError(error.message); input.focus(); }
 });

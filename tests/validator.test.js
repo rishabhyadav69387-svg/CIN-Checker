@@ -76,3 +76,10 @@ test('CSV quoted values, formula-injection defense, invalid details not asserted
   assert.ok(csv.includes('"Not encoded"')); assert.ok(csv.includes('"\'=1+1"'));
   assert.ok(csv.includes('Unknown state code ""ZZ""'));
 });
+test('ordinary words are not reported as LLPs', () => {
+  for (const word of ['hello', 'constructor']) assert.equal(v(word).kind, 'Unknown', word);
+});
+test('CSV keeps leading zeros in industry code and registration number', () => {
+  const csv = exportCsv(validateBatch('U01110MH1973PTC019786'));
+  assert.ok(csv.includes('"=""01110"""')); assert.ok(csv.includes('"=""019786"""'));
+});

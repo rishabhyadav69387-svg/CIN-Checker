@@ -36,7 +36,7 @@ export function validateIdentifier(input, line = 1, currentYear = new Date().get
   const errors = [];
   if (/\s/.test(id)) errors.push('Remove internal spaces or tabs; use one identifier per line.');
   // LLP-like inputs (including missing hyphen) get a targeted format message.
-  const llpLike = id.length < 14 && (id.includes('-') || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{0,5}$/.test(id));
+  const llpLike = id.length < 14 && (id.includes('-') || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{1,5}$/.test(id));
   const cinLike = id.length >= 14 || /^[LU]\d/.test(id);
   if (llpLike && !cinLike) {
     if (id.length !== 8) errors.push(`LLPIN must be 8 characters including the hyphen (found ${id.length}).`);
@@ -95,5 +95,8 @@ export function exportCsv(rows) {
     ...rows.map(r => [r.line, r.input, r.id, r.valid ? 'Valid format' : 'Invalid format', r.kind,
       r.valid ? r.listing : '', r.valid ? r.state : '', r.valid ? r.year : '',
       r.valid ? r.companyType : '', r.valid ? r.industryCode : '', r.valid ? r.registration : '', r.errors.join('; ')])
-  ].map(row => row.map(csvCell).join(',')).join('\r\n');
+  ].map((row, i) => row.map((v, c) =>
+    // Industry code and registration number: keep leading zeros in spreadsheets (digits only).
+    i && (c === 9 || c === 10) && /^\d+$/.test(v ?? '') ? `"=""${v}"""` : csvCell(v)
+  ).join(',')).join('\r\n');
 }
