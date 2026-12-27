@@ -56,8 +56,7 @@ Time complexity O(n) in total input characters, storage O(n), with a maximum of 
 
 ## Research and validation decisions
 
-- Government of Delhi, Annual Survey of Industries manual (CIN segments and ownership codes): https://des.delhi.gov.in/sites/default/files/DES/generic_multiple_files/asi_manual_2022-23.pdf#page=23
-- Financial Intelligence Unit – India, FINGate 2.0 reporting manual (CIN structure and ownership type codes): https://www.fiuindia.gov.in/pdfs/quicklinks/User_Manual_Reports_FINGate_Portal.pdf#page=70
+- Government of Delhi, Annual Survey of Industries manual (section 3.3.3, PDF pages 23–24, CIN segments and ownership codes): https://des.delhi.gov.in/sites/default/files/DES/generic_multiple_files/asi_manual_2022-23.pdf#page=23
 - Ministry of Corporate Affairs, LLP Form 3 FAQs (LLPIN example, distinguishes CIN/LLPIN from other identifiers): https://mca.gov.in/content/mca/global/en/help-faq/faqs/e-filing2/revised-filing-steps-faqs-of-form-3-llp.html
 - MCA monthly bulletin list of state abbreviations (including TS, CG, OD, UK, DH, LA): https://www.mca.gov.in/bin/dms/getdocument?mds=txTYdsRdDC%252BtNEfohyF1SQ%253D%253D&type=open#page=23
 - State codes commonly encountered in CINs (including TG, CT, OR, UR, DN) and company codes, supplementary reference: https://ofinlegal.com/tools-calculators/cin-llpin-lookup/
