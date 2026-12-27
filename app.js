@@ -142,7 +142,7 @@ revealAnswer(location.hash);
 
 const publicUrl = location.origin + location.pathname;
 document.querySelectorAll(".share-buttons a").forEach(link => {
-  link.href = link.href.replace(encodeURIComponent("https://cin-checker-rishabh.foldedcouch128.chatgpt.site/"), encodeURIComponent(publicUrl));
+  link.href = link.getAttribute("href") + encodeURIComponent(publicUrl);
 });
 let copyTimer;
 $('copy-url').addEventListener('click', async () => {
