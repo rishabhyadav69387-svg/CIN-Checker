@@ -39,7 +39,7 @@ export function validateIdentifier(input, line = 1, currentYear = new Date().get
   const separator = id.indexOf('-');
   const llpLike = id.length < 14 && (separator >= 0 || /^[A-Z]{3}[^A-Z]/.test(id) || /^[A-Z]{3,}\d{1,5}$/.test(id));
   const cinLike = id.length >= 14 || (/^[LU]\d/.test(id) && separator !== 3);
-  if (llpLike && !cinLike) {
+  if (/^[A-Z]{3}-/.test(id) || (llpLike && !cinLike)) {
     // Split at the actual separator so one missing character doesn't shift every field.
     const prefix = id.slice(0, separator < 0 ? 3 : separator);
     const suffix = separator >= 0 ? id.slice(separator + 1)

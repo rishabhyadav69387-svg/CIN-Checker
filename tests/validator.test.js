@@ -106,3 +106,13 @@ test('a shifted or repeated separator never produces a valid LLPIN', () => {
   }
   assert.equal(v('AAA-0001').registration, '0001');
 });
+
+test('an overlong LLPIN suffix gets a digit-count error even at CIN length', () => {
+  for (const id of ['AAA-1234567890', 'ABC-12345678901234567']) {
+    const r = v(id);
+    assert.equal(r.kind, 'LLP');
+    assert.equal(r.valid, false);
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0], /four digits/);
+  }
+});
