@@ -122,3 +122,29 @@ h1{font-size:clamp(2rem,3.5vw,3rem)}
   .footer-menu a{padding:10px 2px}
   .footer-menu a+a:before{display:none}
 }
+
+/* Keep the editor centered until the current batch has results. */
+.workspace .results-panel {
+  width:min(90%,1000px);
+  margin:24px auto 0;
+  text-align:left;
+  background:white;
+}
+@media (min-width:1100px) {
+  .workspace:has(#results:not([hidden])) {
+    display:grid;
+    grid-template-columns:420px minmax(0,1fr);
+    align-items:start;
+    gap:24px;
+    width:min(94%,1360px);
+    margin:auto;
+  }
+  .workspace:has(#results:not([hidden])) form {width:100%;margin:0;min-width:0}
+  .workspace:has(#results:not([hidden])) .actions {padding:14px 16px;gap:10px;flex-wrap:wrap}
+  .workspace:has(#results:not([hidden])) #check-btn {padding:12px 16px}
+  .workspace:has(#results:not([hidden])) #input-hint {flex-direction:column;align-items:flex-start;gap:6px}
+  .workspace .results-panel {width:100%;margin:0;max-height:max(480px,calc(100dvh - 110px));overflow:auto}
+  .workspace .result-toolbar {flex-wrap:wrap}
+  .workspace tbody {grid-template-columns:1fr}
+  .workspace tbody tr {grid-template-columns:repeat(4,minmax(0,1fr))}
+}

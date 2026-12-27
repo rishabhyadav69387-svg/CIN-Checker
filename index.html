@@ -20,6 +20,7 @@
 
 <h1>CIN &amp; LLPIN <span>Checker</span></h1>
 <p class="subtitle">Validate Indian company and LLP identifiers and decode their details in bulk.</p>
+<div class="workspace">
 <form id="checker-form">
 <label class="sr-only" for="identifiers">Enter CINs or LLPINs, one per line</label>
 <div class="textarea-frame"><div class="bar"><label for="identifiers">Identifiers</label><button id="example" type="button"><i aria-hidden="true"></i>Load sample</button></div>
@@ -35,8 +36,7 @@
 <p id="input-error" role="alert" hidden></p>
 <div id="input-hint"><span><i class="lock-icon" aria-hidden="true"></i> Data stays in your browser</span><span>Up to 10,000 identifiers per batch</span></div>
 </form>
-</section>
-<div class="shell">  <section class="panel results-panel" id="results" hidden aria-labelledby="results-title">
+  <section class="panel results-panel" id="results" hidden aria-labelledby="results-title">
     <div class="panel-heading results-heading"><div><h2 id="results-title">Validation results</h2><p id="result-subtitle">Format checks and decoded details for your input.</p></div><button type="button" class="secondary small" id="export">Download CSV</button></div>
     <div id="results-body">
       <div class="stats">
@@ -52,6 +52,7 @@
   </section>
   <p id="announcement" class="sr-only" aria-live="polite"></p>
 </div>
+</section>
 <section id="format-guide" class="reading">
 <h2>Identifier format guide</h2>
 <div class="guidegrid"><article>
@@ -81,7 +82,7 @@
 <details id="disclaimer"><summary>Does a valid format confirm registration?</summary><p>No. This checker reads the identifier and checks its structure. To confirm registration or current status, consult the <a href="https://www.mca.gov.in/">Ministry of Corporate Affairs</a>.</p></details>
 <details><summary>Can I check CINs and LLPINs together?</summary><p>Yes. Paste one per line in any order. Blank lines are skipped and duplicates keep their original line numbers.</p></details>
 <details><summary>What do L and U mean in a CIN?</summary><p>The first letter indicates the listing status encoded in the number. L means listed and U means unlisted.</p></details>
-<details><summary>How do I fix invalid identifiers?</summary><p>Select Invalid in the results. Each entry shows its original line number and the fields to correct. Edit those lines above and run the check again.</p></details>
+<details><summary>How do I fix invalid identifiers?</summary><p>Select Invalid in the results. Each entry shows its original line number and the fields to correct. Edit those lines in the input box and run the check again.</p></details>
 <details id="privacy"><summary>Are my identifiers stored or uploaded?</summary><p>Checks run in your browser. The tool keeps your entries in memory while the page is open. Download CSV saves a copy of all results to your device.</p></details>
 </div></section>
 </main>

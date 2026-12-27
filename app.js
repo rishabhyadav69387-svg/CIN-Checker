@@ -82,6 +82,7 @@ function renderPage() {
   const fragment = document.createDocumentFragment();
   chosen.slice(start, end).forEach(r => fragment.append(makeRow(r)));
   $('result-rows').replaceChildren(fragment);
+  $('results').scrollTop = 0;
   $('no-filter').hidden = chosen.length !== 0;
   const range = end === start + 1 ? number(end) : `${number(start + 1)}–${number(end)}`;
   $('page-label').textContent = chosen.length ? `Showing ${range} of ${number(chosen.length)}` : '0 results';
@@ -89,6 +90,11 @@ function renderPage() {
   $('page-number').textContent = `Page ${page} of ${pages}`;
   $('prev').disabled = page === 1; $('next').disabled = page === pages;
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
+}
+function positionResults() {
+  const panel = $('results');
+  const wide = matchMedia('(min-width: 1100px)').matches;
+  panel.scrollIntoView({block: wide ? 'nearest' : 'start'});
 }
 function renderResults() {
   const valid = rows.filter(r => r.valid).length, invalid = rows.length - valid;
@@ -111,12 +117,12 @@ form.addEventListener('submit', e => {
     const nextRows = validateBatch(input.value);
     if (!nextRows.length) { showError('Enter at least one CIN or LLPIN to get started.'); input.focus(); return; }
     showError(); rows = nextRows; renderResults();
-    $('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    positionResults();
   } catch (error) { showError(error.message); input.focus(); }
 });
 tabs.forEach(tab => tab.addEventListener('click', () => { filter = tab.dataset.filter; page = 1; renderPage(); }));
-$('prev').addEventListener('click', () => { page--; renderPage(); $('results').scrollIntoView(); });
-$('next').addEventListener('click', () => { page++; renderPage(); $('results').scrollIntoView(); });
+$('prev').addEventListener('click', () => { page--; renderPage(); positionResults(); });
+$('next').addEventListener('click', () => { page++; renderPage(); positionResults(); });
 $('export').addEventListener('click', () => {
   const blob = new Blob(['\uFEFF', exportCsv(rows)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob), a = document.createElement('a');
